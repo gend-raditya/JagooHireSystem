@@ -2113,12 +2113,13 @@ def dashboard(current_user):
     # ======================
     # Today's Test Schedule
     # ======================
-    cur.execute("""
+        cur.execute("""
         SELECT 'Aptitude' AS stage, a.test_date AS schedule_datetime, c.name AS candidate_name
         FROM aptitude_tests a
         JOIN request_candidates rc ON a.request_candidate_id = rc.id
         JOIN candidates c ON rc.candidate_id = c.id
-        WHERE DATE(a.test_date) = CURDATE()
+        WHERE DATE(a.test_date) BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 7 DAY)
+
 
         UNION ALL
 
@@ -2126,31 +2127,46 @@ def dashboard(current_user):
         FROM technical_tests t
         JOIN request_candidates rc ON t.request_candidate_id = rc.id
         JOIN candidates c ON rc.candidate_id = c.id
-        WHERE DATE(t.test_date) = CURDATE()
+        WHERE DATE(t.test_date) BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 7 DAY)
 
+
+ 
         UNION ALL
 
         SELECT 'Professional' AS stage, p.test_date AS schedule_datetime, c.name AS candidate_name
         FROM professional_tests p
         JOIN request_candidates rc ON p.request_candidate_id = rc.id
         JOIN candidates c ON rc.candidate_id = c.id
-        WHERE DATE(p.test_date) = CURDATE()
-        ORDER BY schedule_datetime DESC
+        WHERE DATE(p.test_date) BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 7 DAY)
+
+        ORDER BY schedule_datetime ASC
     """)
+
     todays_schedule_columns = [desc[0] for desc in cur.description]
     todays_schedule = [dict(zip(todays_schedule_columns, row)) for row in cur.fetchall()]
 
+    now = datetime.now()
+
     for item in todays_schedule:
         if item.get("schedule_datetime"):
+
             dt = item["schedule_datetime"]
+
+            # Jika dari DB sudah berupa datetime object
             if isinstance(dt, datetime):
+                diff_days = (dt - now).total_seconds() / (60 * 60 * 24)
+                item["is_near"] = 0 <= diff_days <= 3
                 item["schedule_datetime"] = dt.strftime("%d %b %Y %H:%M")
+
+            # Jika masih string
             else:
                 try:
                     parsed_dt = datetime.strptime(str(dt), "%Y-%m-%d %H:%M:%S")
+                    diff_days = (parsed_dt - now).total_seconds() / (60 * 60 * 24)
+                    item["is_near"] = 0 <= diff_days <= 3
                     item["schedule_datetime"] = parsed_dt.strftime("%d %b %Y %H:%M")
-                except:
-                    pass
+                except Exception:
+                    item["is_near"] = False
 
     cur.close()
 
@@ -2160,12 +2176,13 @@ def dashboard(current_user):
             'total_candidates': total_candidates,
             'total_feedbacks': total_feedbacks
         },
-        'requests': requests_data,         
+        'requests': requests_data,
         'aptitude_phase': aptitude_phase,
         'technical_phase': technical_phase,
         'professional_phase': professional_phase,
         'todays_schedule': todays_schedule
     }), 200
+
 
 # ==============================
 # Profile Management

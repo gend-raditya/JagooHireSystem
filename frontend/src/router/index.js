@@ -85,13 +85,13 @@ const routes = [
     path: '/add-request',
     name: 'AddRequest',
     component: AddRequest,
-    meta: { requiresAuth: true, role: 'AM'}
+    meta: { requiresAuth: true, role: 'HCM'}
   },
   {
     path: '/edit-request/:id',
     name: 'EditRequest',
     component: EditRequest,
-    meta: { requiresAuth: true, role: 'AM'}
+    meta: { requiresAuth: true, role: 'HCM'}
   },
   {
     path: '/add-request-candidate',
@@ -185,6 +185,30 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(process.env.BASE_URL),
   routes
+})
+
+router.beforeEach((to, from, next) => {
+  const user = JSON.parse(localStorage.getItem("user"))
+  const token = user?.token
+  const userRole = user?.role
+
+  // Kalau butuh login tapi tidak ada token
+  if (to.meta.requiresAuth && !token) {
+    return next("/")
+  }
+
+  // Kalau ada role restriction
+  if (to.meta.role) {
+    const allowedRoles = Array.isArray(to.meta.role)
+      ? to.meta.role
+      : [to.meta.role]
+
+    if (!allowedRoles.includes(userRole)) {
+      return next("/dashboard") // atau halaman forbidden
+    }
+  }
+
+  next()
 })
 
 export default router
