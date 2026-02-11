@@ -63,11 +63,18 @@
         </div>
       </div>
 
-      <!-- Today's Schedule -->
+      <!-- Week's Schedule -->
       <div class="section schedule-section">
-        <h2>Today's Assessment Schedule</h2>
-        <div v-if="todaysSchedule.length > 0" class="calendar-container">
-          <div v-for="s in todaysSchedule" :key="s.request_candidate_id" class="calendar-card">
+        <h2>This week's assessment schedule</h2>
+        <div v-if="upcomingWeekSchedules.length > 0" class="calendar-container">
+          <div 
+            v-for="s in upcomingWeekSchedules" 
+            :key="s.request_candidate_id" 
+            class="calendar-card"
+            :class="getWarningClass(s.schedule_datetime)"
+          >
+
+
             <div class="calendar-date">
               <div class="calendar-day">{{ new Date(s.schedule_datetime).getDate() }}</div>
               <div class="calendar-month">
@@ -75,12 +82,16 @@
               </div>
             </div>
             <div class="calendar-info">
+            <span v-if="getWarningClass(s.schedule_datetime) === 'calendar-danger'" 
+                    class="badge-today">
+                TODAY
+              </span>
               <h4 class="stage">{{ s.stage }}</h4>
               <p class="candidate-name"><i class="fa fa-user"></i> {{ s.candidate_name }}</p>
             </div>
           </div>
         </div>
-        <p v-else class="no-schedule">No assessments scheduled for today.</p>
+        <p v-else class="no-schedule">There are no assessments scheduled for this week.</p>
       </div>
 
       <!-- Test Phase Section -->
@@ -319,8 +330,27 @@ export default {
     paginatedData() {
       const start = (this.currentPage - 1) * this.itemsPerPage;
       return this.activePhaseData.slice(start, start + this.itemsPerPage);
-    }
+    },
+
+    // =========================
+    // SCHEDULE 7 HARI KE DEPAN
+    // =========================
+    upcomingWeekSchedules() {
+      if (!Array.isArray(this.todaysSchedule)) return [];
+
+      const now = Date.now();
+      const sevenDaysLater = now + (7 * 24 * 60 * 60 * 1000);
+
+      return this.todaysSchedule.filter(s => {
+        const scheduleTime = new Date(s.schedule_datetime).getTime();
+        return scheduleTime >= now && scheduleTime <= sevenDaysLater;
+      });
+    },
+
+
   },
+
+
 
   async created() {
     const user = JSON.parse(localStorage.getItem("user"));
@@ -346,6 +376,38 @@ export default {
   },
 
   methods: {
+        // ===================================
+        // CEK APAKAH SCHEDULE SUDAH <= 3 HARI
+        // ===================================
+    isNearSchedule(date) {
+    const today = new Date();
+    const schedule = new Date(date);
+
+    // Reset jam agar hanya compare tanggal
+    today.setHours(0, 0, 0, 0);
+    schedule.setHours(0, 0, 0, 0);
+
+    const diffTime = schedule.getTime() - today.getTime();
+    const diffDays = diffTime / (1000 * 60 * 60 * 24);
+
+    return diffDays >= 0 && diffDays <= 3;
+    },
+    getWarningClass(date) {
+    const today = new Date();
+    const schedule = new Date(date);
+
+    today.setHours(0, 0, 0, 0);
+    schedule.setHours(0, 0, 0, 0);
+
+    const diffDays = (schedule - today) / (1000 * 60 * 60 * 24);
+
+    if (diffDays === 0) return 'calendar-danger';
+    if (diffDays <= 2 && diffDays > 0) return 'calendar-warning';
+    if (diffDays === 3) return 'calendar-alert';
+
+    return '';
+    },
+
     // ---------------------
     // Paging controls for phases
     // ---------------------
@@ -446,6 +508,8 @@ export default {
       }
       return "";
     }
+
+
   }
 };
 </script>
@@ -833,6 +897,32 @@ export default {
 
 .status-badge.cell-red {
   background-color: #ab2929; 
+}
+
+.calendar-danger {
+  border-left: 6px solid #ff4d4f;
+  background: linear-gradient(to right, #fff1f0, #ffffff);
+  box-shadow: 0 4px 12px rgba(255,77,79,0.2);
+}
+
+.calendar-warning {
+  border-left: 6px solid #fa8c16;
+  background: linear-gradient(to right, #fff7e6, #ffffff);
+  box-shadow: 0 4px 12px rgba(250,140,22,0.2);
+}
+
+.calendar-alert {
+  border-left: 6px solid #fadb14;
+  background: linear-gradient(to right, #feffe6, #ffffff);
+}
+.badge-today {
+  background: #ff4d4f;
+  color: white;
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  margin-left: 8px;
+  font-weight: bold;
 }
 </style>
 
