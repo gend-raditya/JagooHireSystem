@@ -15,13 +15,18 @@
           placeholder="Cari request..."
           class="search-input"
         />
-        <button
-          v-if="userRole === 'HCM'"
-          class="btn-add"
-          @click="goToAddRequest"
-        >
-          Tambah Request
-        </button>
+        <div class="action-buttons">
+          <button class="btn-export" @click="exportRequestsToExcel">
+            Export Excel
+          </button>
+          <button
+            v-if="userRole === 'HCM'"
+            class="btn-add"
+            @click="goToAddRequest"
+          >
+            Tambah Request
+          </button>
+        </div>
       </div>
 
       <!-- ============================ -->
@@ -34,7 +39,7 @@
           <thead>
             <tr>
               <th>No</th>
-              <th>ID</th>
+              <!-- <th>ID</th> -->
               <th>Role Dibutuhkan</th>
               <th>Perusahaan</th>
               <th>Durasi</th>
@@ -53,7 +58,7 @@
           <tbody>
             <tr v-for="(req, index) in paginatedRequests" :key="req.id">
               <td>{{ index + 1 + (currentPage - 1) * perPage }}</td>
-              <td>{{ req.id }}</td>
+              <!-- <td>{{ req.id }}</td> -->
               <td>{{ req.role }}</td>
               <td>{{ req.company_name }}</td>
               <td>{{ req.duration }}</td>
@@ -67,8 +72,15 @@
               <td>{{ req.current_stage }}</td>
               <td>{{ req.job_description }}</td>
               <td v-if="userRole === 'HCM'" class="actions-cell">
-                <button class="btn-edit" @click="goToEditRequest(req.id)">Edit</button>
-                <button class="btn-delete" @click="openConfirmDeleteRequest(req.id)">Hapus</button>
+                <button class="btn-edit" @click="goToEditRequest(req.id)">
+                  Edit
+                </button>
+                <button
+                  class="btn-delete"
+                  @click="openConfirmDeleteRequest(req.id)"
+                >
+                  Hapus
+                </button>
               </td>
             </tr>
             <tr v-if="filteredRequests.length === 0">
@@ -82,9 +94,13 @@
 
       <!-- Pagination untuk Request -->
       <div class="pagination" v-if="totalPages > 1">
-        <button :disabled="currentPage === 1" @click="currentPage--">Prev</button>
+        <button :disabled="currentPage === 1" @click="currentPage--">
+          Prev
+        </button>
         <span>Halaman {{ currentPage }} dari {{ totalPages }}</span>
-        <button :disabled="currentPage === totalPages" @click="currentPage++">Next</button>
+        <button :disabled="currentPage === totalPages" @click="currentPage++">
+          Next
+        </button>
       </div>
 
       <!-- ============================ -->
@@ -100,13 +116,18 @@
           placeholder="Cari kandidat request..."
           class="search-input"
         />
-        <button
-          v-if="['HCM'].includes(userRole)"
-          class="btn-add"
-          @click="goToAddRequestCandidate"
-        >
-          Tambah Kandidat Request
-        </button>
+        <div class="action-buttons">
+          <button class="btn-export" @click="exportRequestCandidatesToExcel">
+            Export Excel
+          </button>
+          <button
+            v-if="['HCM'].includes(userRole)"
+            class="btn-add"
+            @click="goToAddRequestCandidate"
+          >
+            Tambah Kandidat Request
+          </button>
+        </div>
       </div>
 
       <!-- WRAPPER SCROLL ORIGINAL -->
@@ -140,7 +161,9 @@
               v-for="(rc, index) in paginatedRequestCandidates"
               :key="rc.request_candidate_id"
             >
-              <td>{{ index + 1 + (currentPageCandidate - 1) * perPageCandidate }}</td>
+              <td>
+                {{ index + 1 + (currentPageCandidate - 1) * perPageCandidate }}
+              </td>
               <td>{{ rc.nama_kandidat }}</td>
               <td>{{ rc.role_dilamar }}</td>
               <td>{{ rc.role_dibutuhkan }}</td>
@@ -159,13 +182,26 @@
               <td>{{ rc.status_kandidat }}</td>
 
               <td v-if="['HCM'].includes(userRole)" class="actions-cell">
-                <button class="btn-edit" @click="goToEditRequestCandidate(rc.request_candidate_id)">Edit</button>
-                <button class="btn-delete" @click="openConfirmDeleteCandidate(rc.request_candidate_id)">Hapus</button>
+                <button
+                  class="btn-edit"
+                  @click="goToEditRequestCandidate(rc.request_candidate_id)"
+                >
+                  Edit
+                </button>
+                <button
+                  class="btn-delete"
+                  @click="openConfirmDeleteCandidate(rc.request_candidate_id)"
+                >
+                  Hapus
+                </button>
               </td>
             </tr>
 
             <tr v-if="filteredRequestCandidates.length === 0">
-              <td :colspan="['HCM'].includes(userRole) ? 18 : 17" class="text-center">
+              <td
+                :colspan="['HCM'].includes(userRole) ? 18 : 17"
+                class="text-center"
+              >
                 Tidak ada kandidat request.
               </td>
             </tr>
@@ -175,9 +211,22 @@
 
       <!-- Pagination untuk Request Candidates -->
       <div class="pagination" v-if="totalPagesCandidate > 1">
-        <button :disabled="currentPageCandidate === 1" @click="currentPageCandidate--">Prev</button>
-        <span>Halaman {{ currentPageCandidate }} dari {{ totalPagesCandidate }}</span>
-        <button :disabled="currentPageCandidate === totalPagesCandidate" @click="currentPageCandidate++">Next</button>
+        <button
+          :disabled="currentPageCandidate === 1"
+          @click="currentPageCandidate--"
+        >
+          Prev
+        </button>
+        <span
+          >Halaman {{ currentPageCandidate }} dari
+          {{ totalPagesCandidate }}</span
+        >
+        <button
+          :disabled="currentPageCandidate === totalPagesCandidate"
+          @click="currentPageCandidate++"
+        >
+          Next
+        </button>
       </div>
     </div>
 
@@ -208,6 +257,7 @@
 
 <script>
 import axios from "axios";
+import * as XLSX from "xlsx";
 
 export default {
   name: "RequestsPage",
@@ -238,7 +288,7 @@ export default {
         (r) =>
           (r.role && r.role.toLowerCase().includes(q)) ||
           (r.company_name && r.company_name.toLowerCase().includes(q)) ||
-          (r.location && r.location.toLowerCase().includes(q))
+          (r.location && r.location.toLowerCase().includes(q)),
       );
     },
     paginatedRequests() {
@@ -254,15 +304,22 @@ export default {
         (rc) =>
           rc.nama_kandidat?.toLowerCase().includes(q) ||
           rc.role_dibutuhkan?.toLowerCase().includes(q) ||
-          rc.perusahaan?.toLowerCase().includes(q)
+          rc.perusahaan?.toLowerCase().includes(q),
       );
     },
     paginatedRequestCandidates() {
       const start = (this.currentPageCandidate - 1) * this.perPageCandidate;
-      return this.filteredRequestCandidates.slice(start, start + this.perPageCandidate);
+      return this.filteredRequestCandidates.slice(
+        start,
+        start + this.perPageCandidate,
+      );
     },
     totalPagesCandidate() {
-      return Math.ceil(this.filteredRequestCandidates.length / this.perPageCandidate) || 1;
+      return (
+        Math.ceil(
+          this.filteredRequestCandidates.length / this.perPageCandidate,
+        ) || 1
+      );
     },
   },
   watch: {
@@ -291,9 +348,12 @@ export default {
     },
     async getRequestCandidates() {
       try {
-        const res = await axios.get("http://localhost:5000/request_candidates", {
-          headers: { Authorization: `Bearer ${this.token}` },
-        });
+        const res = await axios.get(
+          "http://localhost:5000/request_candidates",
+          {
+            headers: { Authorization: `Bearer ${this.token}` },
+          },
+        );
         this.requestCandidates = res.data || [];
       } catch (err) {
         console.error(err);
@@ -327,18 +387,24 @@ export default {
       });
     },
     openConfirmDeleteCandidate(id) {
-      this.showCustomConfirm("Yakin ingin menghapus kandidat request ini?", async () => {
-        try {
-          await axios.delete(`http://localhost:5000/request_candidates/${id}`, {
-            headers: { Authorization: `Bearer ${this.token}` },
-          });
-          this.showCustomAlert("Kandidat request berhasil dihapus!");
-          this.getRequestCandidates();
-        } catch (err) {
-          console.error(err);
-          this.showCustomAlert("Gagal menghapus kandidat request.");
-        }
-      });
+      this.showCustomConfirm(
+        "Yakin ingin menghapus kandidat request ini?",
+        async () => {
+          try {
+            await axios.delete(
+              `http://localhost:5000/request_candidates/${id}`,
+              {
+                headers: { Authorization: `Bearer ${this.token}` },
+              },
+            );
+            this.showCustomAlert("Kandidat request berhasil dihapus!");
+            this.getRequestCandidates();
+          } catch (err) {
+            console.error(err);
+            this.showCustomAlert("Gagal menghapus kandidat request.");
+          }
+        },
+      );
     },
     formatCurrency(value) {
       if (value === null || value === undefined) return "-";
@@ -365,6 +431,68 @@ export default {
     closeAlert() {
       this.showAlert = false;
     },
+    exportRequestsToExcel() {
+      const data = this.filteredRequests.map((req, index) => ({
+        No: index + 1,
+        "Role Dibutuhkan": req.role,
+        Perusahaan: req.company_name,
+        Durasi: req.duration,
+        Kuantitas: req.quantity,
+        "Maks. Gaji": req.max_salary,
+        Lokasi: req.location,
+        "Metode Kerja": req.work_method,
+        "Jadwal Kerja": req.work_schedule,
+        Level: req.level,
+        "Tanggal Mulai": this.formatDate(req.est_start_date),
+        Stage: req.current_stage,
+        "Job Description": req.job_description,
+      }));
+
+      if (!data.length) {
+        this.showCustomAlert("Tidak ada request untuk diekspor.");
+        return;
+      }
+
+      this.downloadExcelFile(data, "requests.xlsx", "Requests");
+    },
+    exportRequestCandidatesToExcel() {
+      const data = this.filteredRequestCandidates.map((rc, index) => ({
+        No: index + 1,
+        "Nama Kandidat": rc.nama_kandidat,
+        "Role Dilamar": rc.role_dilamar,
+        "Role Dibutuhkan": rc.role_dibutuhkan,
+        Email: rc.email_kandidat,
+        "No. Telp": rc.no_telp,
+        Domisili: rc.domisili,
+        Perusahaan: rc.perusahaan,
+        "Lokasi Kerja": rc.lokasi_kerja,
+        "Metode Kerja": rc.metode_kerja,
+        "Jadwal Kerja": rc.jadwal_kerja,
+        Level: rc.level,
+        Durasi: rc.durasi,
+        Kuantitas: rc.kuantitas,
+        "Maks. Gaji": rc.maks_gaji,
+        Stage: rc.stage,
+        "Status Kandidat": rc.status_kandidat,
+      }));
+
+      if (!data.length) {
+        this.showCustomAlert("Tidak ada kandidat request untuk diekspor.");
+        return;
+      }
+
+      this.downloadExcelFile(
+        data,
+        "request_candidates.xlsx",
+        "RequestCandidates",
+      );
+    },
+    downloadExcelFile(data, fileName, sheetName) {
+      const worksheet = XLSX.utils.json_to_sheet(data);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
+      XLSX.writeFile(workbook, fileName);
+    },
     showCustomConfirm(message, callback) {
       this.confirmMessage = message;
       this.confirmCallback = callback;
@@ -382,186 +510,252 @@ export default {
 </script>
 
 <style scoped>
-/* ============================ */
-/* FULL STYLE SESUAI KODE ASLI */
-/* ============================ */
-
 .dashboard-wrapper {
-  background: linear-gradient(180deg, #f9f3f3, #fff);
+  background: radial-gradient(
+      circle at top left,
+      rgba(79, 163, 220, 0.16),
+      transparent 35%
+    ),
+    linear-gradient(180deg, #f6f8fb 0%, #ffffff 100%);
   min-height: 100vh;
   display: flex;
   justify-content: center;
   padding: 100px 0 40px;
+  animation: pageFadeIn 0.6s ease;
 }
 
 .dashboard-container {
   width: 90%;
   max-width: 1200px;
-  color: #333;
+  color: #2b363f;
   font-family: "Poppins", sans-serif;
   display: flex;
   flex-direction: column;
   gap: 25px;
 }
 
-/* Header */
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  padding: 24px 28px;
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(109, 120, 138, 0.14);
+  border-radius: 22px;
+  box-shadow: 0 18px 40px rgba(35, 62, 82, 0.08);
+  backdrop-filter: blur(10px);
+}
+
 .dashboard-title {
   font-size: 32px;
   font-weight: 700;
-  color: #7a3e3e;
-}
-.title-underline {
-  width: 80px;
-  height: 4px;
-  background: #a26060;
-  border-radius: 5px;
-  margin-bottom: 15px;
+  color: #1f3340;
+  margin: 0;
 }
 
-/* Actions Bar */
+.title-underline {
+  width: 90px;
+  height: 5px;
+  background: linear-gradient(90deg, #4fa3dc, #2dd4bf);
+  border-radius: 999px;
+  margin-top: 10px;
+  animation: expandLine 0.8s ease forwards;
+}
+
 .actions-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-.search-input {
-  width: 250px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-}
-.btn-add {
-  background: #a26060;
-  color: #fff;
-  padding: 8px 14px;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  border: none;
-}
-.btn-add:hover {
-  background: #7a3e3e;
+  gap: 16px;
+  padding: 18px 22px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid rgba(109, 120, 138, 0.12);
+  box-shadow: 0 12px 30px rgba(35, 62, 82, 0.06);
 }
 
-/* ===== TABLE REQUEST  */
-.request-table {
+.search-input {
+  width: 100%;
+  max-width: 320px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid #dce4ea;
+  background: #f7fafc;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #4fa3dc;
+  box-shadow: 0 0 0 6px rgba(79, 163, 220, 0.12);
+  background: #ffffff;
+}
+
+.btn-add {
+  background: linear-gradient(135deg, #4fa3dc, #2a5298);
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 12px 25px rgba(79, 163, 220, 0.24);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.btn-add:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px rgba(79, 163, 220, 0.3);
+}
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-export {
+  background: #ffffff;
+  color: #2b363f;
+  border: 1px solid #dce4ea;
+  padding: 12px 18px;
+  border-radius: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+}
+
+.btn-export:hover {
+  transform: translateY(-2px);
+  background: #f4f8ff;
+  box-shadow: 0 12px 22px rgba(79, 163, 220, 0.16);
+}
+
+.request-table,
+.request-candidate-table {
   width: 100%;
   border-collapse: collapse;
-  border: 1px solid #e0d5d5;
-  border-radius: 12px;
+  border-radius: 18px;
   overflow: hidden;
-  background: #fff;
+  background: #ffffff;
+  box-shadow: 0 18px 45px rgba(35, 62, 82, 0.08);
+  animation: fadeInUp 0.6s ease;
 }
+
 .request-table th,
-.request-table td {
-  padding: 12px 10px;
+.request-table td,
+.request-candidate-table th,
+.request-candidate-table td {
+  padding: 14px 12px;
   text-align: center;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid #eef2f5;
 }
-.request-table th {
-  background-color: #a26060;
-  color: #fff;
-  font-weight: 600;
+
+.request-table th,
+.request-candidate-table th {
+  background: linear-gradient(135deg, #4fa3dc, #2a5298);
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
-.request-table tbody tr:nth-child(even) {
-  background-color: #faf6f6;
+
+.request-table tbody tr,
+.request-candidate-table tbody tr {
+  background: #ffffff;
+  transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
 }
-.request-table tbody tr:hover {
-  background-color: #f5eaea;
-  transition: 0.3s;
+
+.request-table tbody tr:hover,
+.request-candidate-table tbody tr:hover {
+  background: #f2f8ff;
+  transform: translateX(6px);
+  box-shadow: 0 10px 18px rgba(79, 163, 220, 0.08);
 }
+
+.request-table tbody tr:nth-child(even),
+.request-candidate-table tbody tr:nth-child(even) {
+  background-color: #fbfcfe;
+}
+
 .text-center {
   text-align: center;
 }
 
-/* ===== TABLE REQUEST CANDIDATE  ===== */
 .sub-title {
   font-size: 24px;
   font-weight: 700;
-  color: #7a3e3e;
+  color: #1f3340;
   margin-top: 30px;
 }
 
-.table-scroll {
+.table-scroll,
+.table-scroll-request {
   width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
-  border-radius: 12px;
-  scrollbar-width: thin;
-  scrollbar-color: #c1a5a5 #f3eaea;
+  border-radius: 18px;
 }
-.table-scroll::-webkit-scrollbar {
+
+.table-scroll::-webkit-scrollbar,
+.table-scroll-request::-webkit-scrollbar {
   height: 8px;
 }
-.table-scroll::-webkit-scrollbar-thumb {
-  background-color: #c1a5a5;
+
+.table-scroll::-webkit-scrollbar-thumb,
+.table-scroll-request::-webkit-scrollbar-thumb {
+  background-color: rgba(79, 163, 220, 0.35);
   border-radius: 10px;
 }
-.table-scroll::-webkit-scrollbar-track {
-  background-color: #f3eaea;
+
+.table-scroll::-webkit-scrollbar-track,
+.table-scroll-request::-webkit-scrollbar-track {
+  background-color: #edf2f7;
 }
 
-/* Table khusus untuk Request Candidate */
 .request-candidate-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 1300px; /* Lebar minimum untuk scroll */
-  background: #fff;
-}
-.request-candidate-table th,
-.request-candidate-table td {
-  padding: 12px 8px;
-  text-align: center;
-  border-bottom: 1px solid #eee;
-  font-size: 13px;
-}
-.request-candidate-table th {
-  background-color: #a26060;
-  color: #fff;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.request-candidate-table tbody tr:nth-child(even) {
-  background-color: #faf6f6;
-}
-.request-candidate-table tbody tr:hover {
-  background-color: #f5eaea;
-  transition: 0.3s;
+  min-width: 1300px;
 }
 
-/* Button Actions */
 .actions-cell {
   display: flex;
   justify-content: center;
   gap: 10px;
 }
-.btn-edit {
-  background: #43a032;
-  color: #fff;
-  padding: 6px 12px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 600;
-}
-.btn-edit:hover {
-  background: #2e7d1f;
-}
+
+.btn-edit,
 .btn-delete {
-  background: #d33226;
-  color: #fff;
-  padding: 6px 12px;
+  padding: 8px 14px;
+  border-radius: 12px;
   border: none;
-  border-radius: 6px;
+  color: #ffffff;
   cursor: pointer;
   font-weight: 600;
-}
-.btn-delete:hover {
-  background: #a11f1a;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-/* Pagination */
+.btn-edit {
+  background: #2f8d4c;
+  box-shadow: 0 10px 20px rgba(47, 141, 76, 0.18);
+}
+
+.btn-edit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px rgba(47, 141, 76, 0.24);
+}
+
+.btn-delete {
+  background: #d0504b;
+  box-shadow: 0 10px 20px rgba(208, 80, 75, 0.18);
+}
+
+.btn-delete:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px rgba(208, 80, 75, 0.24);
+}
+
 .pagination {
   display: flex;
   justify-content: center;
@@ -569,78 +763,120 @@ export default {
   gap: 12px;
   margin-top: 10px;
 }
+
 .pagination button {
-  padding: 6px 12px;
-  border-radius: 6px;
+  padding: 10px 16px;
+  border-radius: 12px;
   border: none;
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 700;
+  background: linear-gradient(135deg, #4fa3dc, #2a5298);
+  color: #ffffff;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
 }
+
+.pagination button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 18px rgba(79, 163, 220, 0.24);
+}
+
 .pagination button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-/* ======================== */
-/* ALERT POPUP */
 .alert-overlay {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: rgba(12, 27, 42, 0.45);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 1000;
-}
-.alert-box {
-  background: #fff;
-  padding: 20px 25px;
-  border-radius: 12px;
-  max-width: 350px;
-  text-align: center;
-  font-weight: 500;
-}
-.alert-box button {
-  margin-top: 15px;
-  padding: 6px 16px;
-  border: none;
-  background: #a26060;
-  color: #fff;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.alert-box button:hover {
-  background: #7a3e3e;
-}
-.alert-actions {
-  display: flex;
-  justify-content: space-around;
-  margin-top: 15px;
-}
-.alert-actions button {
-  min-width: 80px;
+  animation: fadeIn 0.35s ease;
 }
 
-/* ======================== */
-/* SCROLL BAR REQUEST TABLE */
-.table-scroll-request {
-  overflow-x: auto;
+.alert-box {
+  background: #ffffff;
+  padding: 28px 32px;
+  border-radius: 20px;
+  max-width: 380px;
+  text-align: center;
+  font-weight: 500;
+  box-shadow: 0 18px 50px rgba(12, 27, 42, 0.14);
+  border-top: 4px solid #4fa3dc;
+}
+
+.alert-box button,
+.alert-actions button {
+  margin-top: 18px;
+  padding: 10px 18px;
+  border: none;
   border-radius: 12px;
-  scrollbar-width: thin;
-  scrollbar-color: #c1a5a5 #f3eaea;
+  background: #2a5298;
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
-.table-scroll-request::-webkit-scrollbar {
-  height: 8px;
+
+.alert-box button:hover,
+.alert-actions button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(42, 82, 152, 0.24);
 }
-.table-scroll-request::-webkit-scrollbar-thumb {
-  background-color: #c1a5a5;
-  border-radius: 10px;
+
+.alert-actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 18px;
 }
-.table-scroll-request::-webkit-scrollbar-track {
-  background-color: #f3eaea;
+
+.alert-actions button {
+  min-width: 90px;
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes expandLine {
+  from {
+    width: 0;
+  }
+  to {
+    width: 90px;
+  }
 }
 </style>

@@ -6,13 +6,27 @@
         <!-- Username -->
         <div class="form-group">
           <label for="username" class="form-label label-bold">Username</label>
-          <input type="text" id="username" v-model="username" class="form-control input-large" placeholder="Masukkan username" required/>
+          <input
+            type="text"
+            id="username"
+            v-model="username"
+            class="form-control input-large"
+            placeholder="Masukkan username"
+            required
+          />
         </div>
 
         <!-- Password -->
         <div class="form-group">
           <label for="password" class="form-label label-bold">Password</label>
-          <input type="password" id="password" v-model="password" class="form-control input-large" placeholder="Masukkan password" required/>
+          <input
+            type="password"
+            id="password"
+            v-model="password"
+            class="form-control input-large"
+            placeholder="Masukkan password"
+            required
+          />
         </div>
 
         <div v-if="error" class="error">{{ error }}</div>
@@ -22,8 +36,7 @@
       </form>
     </div>
   </div>
-
-  </template>
+</template>
 
 <script>
 import axios from "axios";
@@ -47,7 +60,7 @@ export default {
             username: this.username,
             password: this.password,
           },
-          { withCredentials: true }
+          { withCredentials: true },
         );
 
         const { token, user_id, role } = response.data;
@@ -69,7 +82,6 @@ export default {
 </script>
 
 <style scoped>
-
 body,
 html {
   margin: 0;
@@ -77,6 +89,7 @@ html {
   height: 100%;
   width: 100%;
   overflow: auto;
+  background: #e9f4fb;
 }
 
 .background-container {
@@ -99,13 +112,63 @@ html {
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(148, 110, 110, 0.4);
+  background: linear-gradient(
+    180deg,
+    rgba(16, 55, 101, 0.35),
+    rgba(19, 127, 203, 0.25)
+  );
+  z-index: 1;
+}
+
+.background-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      circle at top left,
+      rgba(255, 255, 255, 0.22),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at bottom right,
+      rgba(255, 255, 255, 0.18),
+      transparent 22%
+    );
   z-index: 1;
 }
 
 .background-container > * {
   position: relative;
   z-index: 2;
+}
+
+.login-container {
+  max-width: 420px;
+  width: 100%;
+  padding: 36px 32px;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 24px;
+  box-shadow: 0 24px 80px rgba(18, 45, 79, 0.18);
+  box-sizing: border-box;
+  border: 1px solid rgba(31, 127, 202, 0.16);
+  animation: floatIn 0.8s ease-out both;
+}
+
+.login-container::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(31, 127, 202, 0.22),
+    rgba(24, 179, 199, 0.16)
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
+  pointer-events: none;
 }
 
 .login-form {
@@ -117,77 +180,81 @@ html {
 .form-group {
   display: flex;
   flex-direction: column;
+  gap: 8px;
 }
 
-.login-button {
-  background-color: #946e6e !important;
-  color: #fff !important;
-  padding: 12px 20px;
-  border: none;
-  width: fit-content;
-  font-size: 14px;
-  border-radius: 3px;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-  align-self: center;
-  margin-top: 10px;
-}
-
-.login-button:hover {
-  background-color: #795858 !important;
-}
-
-.login-container {
-  max-width: 400px;
-  width: 100%;
-  padding: 30px;
-  background-color: rgba(255, 255, 255, 0.8);
-  border-radius: 8px;
-  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
-  box-sizing: border-box;
-}
-
-.card-body {
-  padding: 20px;
-}
-
-.mb-4 {
-  margin-bottom: 20px;
-}
-
-.label-bold {
-  font-weight: bold;
-  font-size: 17px;
+.form-label {
+  color: #1f3d63;
+  font-size: 0.95rem;
+  font-weight: 700;
 }
 
 .input-large {
   height: 50px;
   font-size: 1rem;
-  padding: 10px;
+  padding: 12px 14px;
   width: 100%;
   box-sizing: border-box;
+  border-radius: 14px;
+  border: 1px solid rgba(31, 127, 202, 0.22);
+  background: #f7fbff;
+  color: #1c324f;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.input-large:focus {
+  outline: none;
+  border-color: #1f7fca;
+  box-shadow: 0 0 0 4px rgba(31, 127, 202, 0.14);
+  transform: translateY(-1px);
+}
+
+.login-button {
+  background: linear-gradient(135deg, #1f7fca, #16c3d4) !important;
+  color: #fff !important;
+  padding: 14px 22px;
+  border: none;
+  width: 100%;
+  font-size: 15px;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  align-self: stretch;
+  font-weight: 700;
+  box-shadow: 0 16px 26px rgba(27, 197, 194, 0.2);
+}
+
+.login-button:hover {
+  background: linear-gradient(135deg, #1667b6, #0f9eb4) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 20px 32px rgba(27, 197, 194, 0.26);
 }
 
 .error {
-  color: rgb(220, 19, 19);
-  margin-top: 10px;
-  font-size: 14px;
-}
-
-h1 {
-  font-weight: bold;
-  margin-bottom: 20px;
-  font-size: 24px;
+  color: #c62828;
+  margin-top: 4px;
+  font-size: 0.95rem;
   text-align: center;
 }
 
+h1 {
+  font-weight: 800;
+  margin-bottom: 16px;
+  font-size: 30px;
+  text-align: center;
+  color: #102841;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
 button {
-  background-color: #946e6e !important;
+  background-color: #1f7fca !important;
   color: #fff !important;
 }
 
 .login-container p a {
-  color: #946e6e;
+  color: #1f7fca;
   font-weight: bold;
 }
 
@@ -209,7 +276,7 @@ button {
 .custom-success-icon .swal2-success-line-tip,
 .custom-success-icon .swal2-success-line-long,
 .custom-success-icon .swal2-success-ring {
-  border-color: #946e6e !important;
+  border-color: #1f7fca !important;
 }
 
 .custom-success-icon .swal2-success-ring {
@@ -217,12 +284,33 @@ button {
 }
 
 .custom-error-button {
-  background-color: #946e6e !important;
+  background-color: #1f7fca !important;
   color: #fff !important;
   font-size: 12px !important;
   padding: 5px 15px !important;
   border-radius: 4px !important;
   box-shadow: none !important;
   border: none !important;
+}
+
+@keyframes floatIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pulseGlow {
+  0%,
+  100% {
+    box-shadow: 0 16px 26px rgba(27, 197, 194, 0.18);
+  }
+  50% {
+    box-shadow: 0 18px 32px rgba(27, 197, 194, 0.24);
+  }
 }
 </style>

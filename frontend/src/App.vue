@@ -1,30 +1,27 @@
 <template>
   <div :class="['wrapper', { 'no-sidebar': $route.meta.noSidebar }]">
-      <div
-        class="sidebar"
-        data-color="white"
-        data-active-color="danger"
-        v-if="!$route.meta.noSidebar"
-      >
+    <div class="sidebar-hover-zone" v-if="!$route.meta.noSidebar"></div>
+    <div
+      class="sidebar"
+      data-color="white"
+      data-active-color="danger"
+      v-if="!$route.meta.noSidebar"
+    >
       <div class="logo">
         <a class="simple-text logo-mini">
           <div class="logo-image-small">
-            <img src="/assets/img/logo.jpg">
+            <img src="/assets/img/logo.jpg" />
           </div>
         </a>
-        <a class="simple-text logo-normal">
-          JagooHire
-   
-        </a>
+        <a class="simple-text logo-normal"> JagooHire </a>
       </div>
       <Sidebar />
     </div>
+
     <div class="main-panel">
-     
-      <Nav v-if="!$route.meta.noNavbar"/>
+      <Nav v-if="!$route.meta.noNavbar" />
       <router-view />
-     
-    <Footer v-if="!$route.meta.noNavbar"/>
+      <Footer v-if="!$route.meta.noNavbar" />
     </div>
   </div>
 </template>
@@ -35,9 +32,9 @@ import Nav from "./components/Nav.vue";
 import Sidebar from "./components/Sidebar.vue";
 
 export default {
-  name: 'App',
+  name: "App",
   components: {
-    Footer, 
+    Footer,
     Nav,
     Sidebar,
   },
@@ -75,9 +72,45 @@ nav a.router-link-exact-active {
   display: flex;
 }
 
-.wrapper.no-sidebar .sidebar {
-  display: none;
-  width: 0;
+.sidebar-hover-zone {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 18px;
+  z-index: 1500;
+  background: transparent;
 }
 
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: width 0.2s ease, opacity 0.2s ease;
+  z-index: 1600;
+}
+
+.sidebar-hover-zone:hover + .sidebar,
+.sidebar:hover {
+  width: 260px !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+.sidebar-hover-zone:hover + .sidebar + .main-panel,
+.sidebar:hover + .main-panel {
+  margin-left: 260px !important;
+  width: calc(100% - 260px) !important;
+}
+
+.main-panel {
+  margin-left: 0 !important;
+  width: 100% !important;
+  transition: margin-left 0.2s ease, width 0.2s ease;
+}
 </style>

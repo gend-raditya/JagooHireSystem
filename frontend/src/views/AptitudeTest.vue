@@ -50,7 +50,10 @@
               <td>{{ p.applied_role }}</td>
               <td>{{ p.requested_role }}</td>
               <td>
-                <a v-if="p.candidate_email" :href="`mailto:${p.candidate_email}`">
+                <a
+                  v-if="p.candidate_email"
+                  :href="`mailto:${p.candidate_email}`"
+                >
                   {{ p.candidate_email }}
                 </a>
                 <span v-else>—</span>
@@ -63,7 +66,11 @@
               <td>{{ p.work_schedule }}</td>
               <td>{{ p.level }}</td>
               <td>{{ p.candidate_status }}</td>
-              <td>{{ p.test_date ? formatCellValue('test_date', p.test_date) : "-" }}</td>
+              <td>
+                {{
+                  p.test_date ? formatCellValue("test_date", p.test_date) : "-"
+                }}
+              </td>
               <td v-if="userRole === 'HCM'" class="actions-cell">
                 <button class="btn-edit" @click="openScheduleModal(p)">
                   Atur Jadwal
@@ -84,11 +91,19 @@
 
       <!-- Pagination untuk tabel belum test -->
       <div class="pagination" v-if="totalPagesPending > 1">
-        <button :disabled="currentPagePending === 1" @click="currentPagePending--">
+        <button
+          :disabled="currentPagePending === 1"
+          @click="currentPagePending--"
+        >
           Prev
         </button>
-        <span>Halaman {{ currentPagePending }} dari {{ totalPagesPending }}</span>
-        <button :disabled="currentPagePending === totalPagesPending" @click="currentPagePending++">
+        <span
+          >Halaman {{ currentPagePending }} dari {{ totalPagesPending }}</span
+        >
+        <button
+          :disabled="currentPagePending === totalPagesPending"
+          @click="currentPagePending++"
+        >
           Next
         </button>
       </div>
@@ -133,7 +148,10 @@
               <td>{{ t.applied_role }}</td>
               <td>{{ t.requested_role }}</td>
               <td>
-                <a v-if="t.candidate_email" :href="`mailto:${t.candidate_email}`">
+                <a
+                  v-if="t.candidate_email"
+                  :href="`mailto:${t.candidate_email}`"
+                >
                   {{ t.candidate_email }}
                 </a>
                 <span v-else>—</span>
@@ -148,30 +166,42 @@
               <td>{{ formatCellValue("test_date", t.test_date) }}</td>
               <td>{{ t.aptitude_score }}</td>
               <td>{{ t.candidate_status }}</td>
-               <td>
-                <span v-if="getCellClass('continue_next', t.continue_next)" 
-                      :class="['status-badge', getCellClass('continue_next', t.continue_next)]">
+              <td>
+                <span
+                  v-if="getCellClass('continue_next', t.continue_next)"
+                  :class="[
+                    'status-badge',
+                    getCellClass('continue_next', t.continue_next),
+                  ]"
+                >
                   {{ formatCellValue("continue_next", t.continue_next) }}
                 </span>
-                <span v-else>{{ formatCellValue("continue_next", t.continue_next) }}</span>
+                <span v-else>{{
+                  formatCellValue("continue_next", t.continue_next)
+                }}</span>
               </td>
               <td>
-                <span v-if="getCellClass('motivation', t.motivation)" 
-                      :class="['status-badge', getCellClass('motivation', t.motivation)]">
+                <span
+                  v-if="getCellClass('motivation', t.motivation)"
+                  :class="[
+                    'status-badge',
+                    getCellClass('motivation', t.motivation),
+                  ]"
+                >
                   {{ formatCellValue("motivation", t.motivation) }}
                 </span>
-                <span v-else>{{ formatCellValue("motivation", t.motivation) }}</span>
+                <span v-else>{{
+                  formatCellValue("motivation", t.motivation)
+                }}</span>
               </td>
               <td>{{ t.must_have_skill }}</td>
               <td>{{ t.notes }}</td>
-              <td>{{ formatCellValue("test_created_at", t.test_created_at) }}</td>
+              <td>
+                {{ formatCellValue("test_created_at", t.test_created_at) }}
+              </td>
               <td v-if="userRole === 'HCM'" class="actions-cell">
-                <button class="btn-edit" @click="editTest(t)">
-                  Edit
-                </button>
-                <button class="btn-delete" @click="deleteTest(t)">
-                  Hapus
-                </button>
+                <button class="btn-edit" @click="editTest(t)">Edit</button>
+                <button class="btn-delete" @click="deleteTest(t)">Hapus</button>
               </td>
             </tr>
             <tr v-if="paginatedDone.length === 0">
@@ -189,7 +219,10 @@
           Prev
         </button>
         <span>Halaman {{ currentPageDone }} dari {{ totalPagesDone }}</span>
-        <button :disabled="currentPageDone === totalPagesDone" @click="currentPageDone++">
+        <button
+          :disabled="currentPageDone === totalPagesDone"
+          @click="currentPageDone++"
+        >
           Next
         </button>
       </div>
@@ -261,22 +294,24 @@ export default {
     };
   },
   computed: {
-     filteredPending() {
+    filteredPending() {
       const query = this.searchQuery.toLowerCase();
-      return this.pendingAptitude.filter(p => 
-        p.candidate_name?.toLowerCase().includes(query) ||
-        String(p.rc_id).includes(query) ||
-        p.applied_role?.toLowerCase().includes(query) ||
-        p.requested_role?.toLowerCase().includes(query)
+      return this.pendingAptitude.filter(
+        (p) =>
+          p.candidate_name?.toLowerCase().includes(query) ||
+          String(p.rc_id).includes(query) ||
+          p.applied_role?.toLowerCase().includes(query) ||
+          p.requested_role?.toLowerCase().includes(query),
       );
     },
     filteredDone() {
       const query = this.searchQuery.toLowerCase();
-      return this.doneAptitude.filter(t =>
-        t.candidate_name?.toLowerCase().includes(query) ||
-        String(t.rc_id).includes(query) ||
-        t.applied_role?.toLowerCase().includes(query) ||
-        t.requested_role?.toLowerCase().includes(query)
+      return this.doneAptitude.filter(
+        (t) =>
+          t.candidate_name?.toLowerCase().includes(query) ||
+          String(t.rc_id).includes(query) ||
+          t.applied_role?.toLowerCase().includes(query) ||
+          t.requested_role?.toLowerCase().includes(query),
       );
     },
     paginatedPending() {
@@ -311,7 +346,7 @@ export default {
           "http://localhost:5000/aptitude_tests/overview",
           {
             headers: { Authorization: `Bearer ${this.token}` },
-          }
+          },
         );
         this.pendingAptitude = res.data.pending_aptitude;
         this.doneAptitude = res.data.done_aptitude;
@@ -321,8 +356,9 @@ export default {
     },
     openScheduleModal(candidate) {
       this.selectedCandidate = candidate;
-      this.scheduleDate = candidate.test_date ? 
-        new Date(candidate.test_date).toISOString().substr(0, 10) : "";
+      this.scheduleDate = candidate.test_date
+        ? new Date(candidate.test_date).toISOString().substr(0, 10)
+        : "";
       this.showScheduleModal = true;
     },
     closeScheduleModal() {
@@ -342,7 +378,7 @@ export default {
             request_candidate_id: this.selectedCandidate.rc_id,
             test_date: this.scheduleDate,
           },
-          { headers: { Authorization: `Bearer ${this.token}` } }
+          { headers: { Authorization: `Bearer ${this.token}` } },
         );
         this.showCustomAlert("Jadwal tes berhasil disimpan!");
         await this.getAptitudeOverview(); // refresh tabel
@@ -354,7 +390,7 @@ export default {
     async goToPenilaian(candidate) {
       const res = await axios.get(
         `http://localhost:5000/aptitude_tests/${candidate.rc_id}`,
-        { headers: { Authorization: `Bearer ${this.token}` } }
+        { headers: { Authorization: `Bearer ${this.token}` } },
       );
 
       const existing = res.data[0] || {};
@@ -365,7 +401,7 @@ export default {
           rc_id: candidate.rc_id,
           candidate_name: candidate.candidate_name,
           test_date: existing.test_date || "",
-        })
+        }),
       );
 
       this.$router.push("/aptitude-test/penilaian");
@@ -406,9 +442,10 @@ export default {
       return "";
     },
     editTest(test) {
-      const testDate = test.test_date ? 
-        new Date(test.test_date).toISOString().split("T")[0] : "";
-      
+      const testDate = test.test_date
+        ? new Date(test.test_date).toISOString().split("T")[0]
+        : "";
+
       localStorage.setItem(
         "selectedCandidate",
         JSON.stringify({
@@ -422,7 +459,7 @@ export default {
           notes: test.notes,
           aptitude_test_id: test.aptitude_test_id,
           mode: "edit",
-        })
+        }),
       );
 
       this.$router.push("/aptitude-test/penilaian");
@@ -439,7 +476,7 @@ export default {
           `http://localhost:5000/aptitude_tests/${this.candidateToDelete.aptitude_test_id}`,
           {
             headers: { Authorization: `Bearer ${this.token}` },
-          }
+          },
         );
 
         this.showCustomAlert("Data aptitude berhasil dihapus!");
@@ -470,9 +507,10 @@ export default {
   width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
-  border-radius: 8px;
+  border-radius: 20px;
   -webkit-overflow-scrolling: touch;
   margin-top: 10px;
+  box-shadow: 0 18px 30px rgba(20, 46, 83, 0.06);
 }
 
 .table-scroll-wrapper::-webkit-scrollbar {
@@ -480,15 +518,16 @@ export default {
 }
 
 .table-scroll-wrapper::-webkit-scrollbar-thumb {
-  background: #caa7a7;
+  background: rgba(31, 127, 202, 0.35);
   border-radius: 4px;
 }
 
 .table-scroll-wrapper::-webkit-scrollbar-thumb:hover {
-  background: #a26060;
+  background: rgba(31, 127, 202, 0.55);
 }
+
 .dashboard-wrapper {
-  background: linear-gradient(180deg, #f9f3f3, #fff);
+  background: linear-gradient(180deg, #eaf4fb, #fdfcff);
   min-height: 100vh;
   display: flex;
   justify-content: center;
@@ -496,237 +535,351 @@ export default {
 }
 
 .dashboard-container {
-  width: 90%;
-  max-width: 1200px;
-  color: #333;
+  width: 92%;
+  max-width: 1280px;
+  color: #1d304d;
   font-family: "Poppins", sans-serif;
   display: flex;
   flex-direction: column;
-  gap: 25px;
+  gap: 24px;
 }
 
-/* Header */
+.dashboard-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+}
+
 .dashboard-title {
   font-size: 32px;
   font-weight: 700;
-  color: #7a3e3e;
-}
-.title-underline {
-  width: 80px;
-  height: 4px;
-  background: #a26060;
-  border-radius: 5px;
-  margin-bottom: 15px;
-}
-.dashboard-subtitle {
-  font-size: 24px;
-  font-weight: 700;
-  color: #7a3e3e;
+  color: #14375f;
+  margin: 0;
 }
 
-/* Search Bar */
+.title-underline {
+  width: 96px;
+  height: 5px;
+  background: linear-gradient(120deg, #1f7fca, #18b3c7);
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.dashboard-subtitle {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1e3a5a;
+  margin: 0;
+}
+
 .search-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-.search-input {
-  width: 250px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
+  background: #ffffff;
+  padding: 18px 22px;
+  border-radius: 20px;
+  border: 1px solid rgba(31, 127, 202, 0.12);
+  box-shadow: 0 18px 32px rgba(31, 127, 202, 0.07);
 }
 
-/* Table Styling */
+.search-input {
+  width: 100%;
+  max-width: 420px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(31, 127, 202, 0.18);
+  background: #f7fbff;
+  color: #1f3d63;
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #1f7fca;
+  box-shadow: 0 0 0 4px rgba(31, 127, 202, 0.14);
+}
+
 .aptitude-table {
   width: 100%;
-  border-collapse: collapse;
-  border: 1px solid #e0d5d5;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #fff;
+  min-width: 1100px;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #ffffff;
 }
+
 .aptitude-table th,
 .aptitude-table td {
-  padding: 12px 10px;
+  padding: 16px 14px;
   text-align: center;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid #edf3f9;
 }
+
 .aptitude-table th {
-  background-color: #a26060;
-  color: #fff;
-  font-weight: 600;
+  background: #f4fbff;
+  color: #1f3d63;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  position: sticky;
+  top: 0;
+  z-index: 1;
 }
+
+.aptitude-table tbody tr {
+  background: #ffffff;
+  transition: transform 0.2s ease, box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
 .aptitude-table tbody tr:nth-child(even) {
-  background-color: #faf6f6;
+  background: #f7fbff;
 }
+
 .aptitude-table tbody tr:hover {
-  background-color: #f5eaea;
-  transition: 0.3s;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px rgba(20, 46, 83, 0.06);
 }
+
+.aptitude-table td {
+  color: #3b4e69;
+  font-size: 14px;
+}
+
+.aptitude-table a {
+  color: #1f7fca;
+  text-decoration: none;
+}
+
+.aptitude-table a:hover {
+  text-decoration: underline;
+}
+
 .text-center {
   text-align: center;
 }
 
-/* Button Actions */
 .actions-cell {
   display: flex;
   justify-content: center;
   gap: 10px;
-}
-.btn-edit {
-  background: #43a032;
-  color: #fff;
-  padding: 6px 12px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 600;
-}
-.btn-edit:hover {
-  background: #2e7d1f;
-}
-.btn-delete {
-  background: #d33226;
-  color: #fff;
-  padding: 6px 12px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 600;
-}
-.btn-delete:hover {
-  background: #a62015;
+  flex-wrap: wrap;
 }
 
-/* Modal */
+.btn-edit,
+.btn-delete {
+  padding: 10px 14px;
+  border: none;
+  border-radius: 14px;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-edit {
+  background: linear-gradient(135deg, #1f7fca, #16c3d4);
+}
+
+.btn-delete {
+  background: linear-gradient(135deg, #da4e4e, #d33226);
+}
+
+.btn-edit:hover,
+.btn-delete:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 22px rgba(31, 127, 202, 0.18);
+}
+
 .modal-overlay-schedule {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(7, 23, 44, 0.35);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 9000; /* LEBIH RENDAH */
+  padding: 20px;
+  z-index: 9000;
 }
 
-/* CELL COLORING */
+.alert-box {
+  width: 100%;
+  max-width: 440px;
+  padding: 30px 28px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #ffffff, #f6fbff);
+  box-shadow: 0 24px 55px rgba(16, 37, 80, 0.18);
+  text-align: center;
+}
+
+.alert-box h3 {
+  margin: 0 0 10px;
+  color: #1c3f6b;
+  font-size: 20px;
+}
+
+.alert-box p {
+  margin: 0 0 18px;
+  color: #4c5f7b;
+  line-height: 1.6;
+}
+
+.alert-box input[type="date"] {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(31, 127, 202, 0.18);
+  background: #f8fbff;
+  color: #1f3d63;
+  margin-top: 12px;
+}
+
+.alert-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.alert-actions button {
+  min-width: 120px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.alert-actions button:hover {
+  transform: translateY(-1px);
+}
+
+.alert-actions .btn-delete {
+  background: #d6453d;
+  color: #ffffff;
+}
+
+.alert-actions button:not(.btn-delete) {
+  background: #eef5ff;
+  color: #1f3d63;
+}
+
 .cell-green {
-  color: #0d8b1f;
-  font-weight: 600;
+  color: #0f7f3f;
+  font-weight: 700;
 }
 
 .cell-red {
-  color: #c20b0b;
-  font-weight: 600;
+  color: #c32a2a;
+  font-weight: 700;
 }
 
 .aptitude-table td.cell-green {
-  background-color: #e6f7ea;
+  background-color: #e7f7ec;
 }
 
 .aptitude-table td.cell-red {
-  background-color: #fde8e8;
+  background-color: #fde7e7;
 }
 
 .status-badge {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border-radius: 999px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: capitalize;
-  color: white;
-  min-width: 70px;
+  color: #ffffff;
+  min-width: 80px;
   text-align: center;
 }
 
 .status-badge.cell-green {
-  background-color: #0c8c41;
+  background-color: #1f8a46;
 }
 
 .status-badge.cell-red {
-  background-color: #ab2929;
+  background-color: #c42f2f;
 }
 
-/* Date */
-input[type="date"] {
-  width: 70%;
-  padding: 8px;
-  border-radius: 6px;
-  border: 1px solid #ccc;
-  margin-top: 5px;
-}
-
-/* Pagination */
 .pagination {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
   margin-top: 10px;
-  gap: 10px;
+  gap: 12px;
+  padding: 14px 18px;
+  background: #eef7ff;
+  border-radius: 18px;
 }
+
 .pagination button {
-  padding: 5px 12px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  background: #fff;
+  min-width: 100px;
+  padding: 11px 16px;
+  border: 1px solid rgba(31, 127, 202, 0.18);
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1f3d63;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: transform 0.2s ease, background 0.2s ease;
 }
-.pagination button:hover {
-  background: #a26060;
-  color: white;
-  border-color: #a26060;
+
+.pagination button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #e3f1ff;
 }
+
 .pagination button:disabled {
-  background: #eee;
-  color: #999;
+  background: #f3f6fa;
+  color: #9ba9c2;
   cursor: not-allowed;
 }
 
-/* Custom Alert & Confirm */
+.pagination span {
+  color: #5d6f8c;
+}
+
 .alert-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.25);
+  background: rgba(7, 23, 44, 0.35);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 9999;
 }
+
 .alert-box {
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
-  width: 300px;
+  background: #ffffff;
+  padding: 24px 26px;
+  border-radius: 24px;
+  width: min(360px, 100%);
   text-align: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 20px 45px rgba(16, 37, 80, 0.14);
 }
+
+.alert-box p {
+  color: #4c5f7b;
+  margin-bottom: 24px;
+}
+
 .alert-box button {
-  margin-top: 15px;
-  padding: 6px 12px;
+  padding: 12px 18px;
   border: none;
-  background: #a26060;
-  color: white;
-  border-radius: 6px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #1f7fca, #16c3d4);
+  color: #ffffff;
   cursor: pointer;
 }
-.alert-actions {
-  display: flex;
-  justify-content: space-around;
-  margin-top: 15px;
-}
-.alert-actions button {
-  background: #a26060;
-  color: white;
-  padding: 6px 12px;
-  border-radius: 6px;
-  border: none;
-  cursor: pointer;
-}
-.alert-actions button:last-child {
-  background: #ccc;
-  color: #333;
+
+.alert-box button:hover {
+  transform: translateY(-1px);
 }
 </style>

@@ -33,7 +33,7 @@
             <tr v-for="(log, index) in paginatedLogs" :key="log.id">
               <td>{{ (currentPage - 1) * itemsPerPage + index + 1 }}</td>
               <td>{{ formatDateTime(log.timestamp) }}</td>
-              <td>{{ log.username || 'System' }}</td>
+              <td>{{ log.username || "System" }}</td>
               <td>
                 <span class="category-badge">{{ log.table_name }}</span>
               </td>
@@ -74,7 +74,7 @@ export default {
       searchQuery: "",
       token: user.token || "",
       userRole: user.role || "",
-      
+
       currentPage: 1,
       itemsPerPage: 10,
     };
@@ -86,14 +86,14 @@ export default {
         (log) =>
           (log.username || "").toLowerCase().includes(q) ||
           (log.action || "").toLowerCase().includes(q) ||
-          (log.table_name || "").toLowerCase().includes(q)
+          (log.table_name || "").toLowerCase().includes(q),
       );
     },
     paginatedLogs() {
       const start = (this.currentPage - 1) * this.itemsPerPage;
       return this.filteredLogs.slice(start, start + this.itemsPerPage);
     },
-    
+
     totalPages() {
       return Math.ceil(this.filteredLogs.length / this.itemsPerPage);
     },
@@ -134,7 +134,7 @@ export default {
 
 <style scoped>
 .dashboard-wrapper {
-  background: linear-gradient(180deg, #f9f3f3, #fff);
+  background: linear-gradient(180deg, #e9f4fb, #fdfcff);
   min-height: 100vh;
   display: flex;
   justify-content: center;
@@ -142,80 +142,121 @@ export default {
 }
 
 .dashboard-container {
-  width: 90%;
-  max-width: 1200px;
-  color: #333;
+  width: 92%;
+  max-width: 1240px;
+  color: #1f3248;
   font-family: "Poppins", sans-serif;
   display: flex;
   flex-direction: column;
-  gap: 25px;
+  gap: 24px;
 }
 
 .dashboard-title {
   font-size: 32px;
   font-weight: 700;
-  color: #7a3e3e;
+  color: #14375f;
+  margin: 0;
 }
 
 .title-underline {
-  width: 80px;
-  height: 4px;
-  background: #a26060;
-  border-radius: 5px;
-  margin-bottom: 15px;
+  width: 90px;
+  height: 5px;
+  background: linear-gradient(120deg, #1f7fca, #18b3c7);
+  border-radius: 999px;
+  margin-bottom: 12px;
 }
 
 .actions-bar {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
+  width: 100%;
+  padding: 18px 22px;
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid rgba(31, 127, 202, 0.14);
+  box-shadow: 0 18px 30px rgba(20, 46, 83, 0.06);
 }
 
 .search-input {
-  width: 250px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
+  width: 100%;
+  max-width: 360px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(31, 127, 202, 0.18);
+  background: #f7fbff;
+  color: #1f3d63;
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #1f7fca;
+  box-shadow: 0 0 0 4px rgba(31, 127, 202, 0.14);
 }
 
 .table-scroll-wrapper {
   width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
-  border-radius: 8px;
+  border-radius: 18px;
   -webkit-overflow-scrolling: touch;
   margin-top: 10px;
+  box-shadow: 0 20px 35px rgba(20, 46, 83, 0.06);
+}
+
+.table-scroll-wrapper::-webkit-scrollbar {
+  height: 8px;
+}
+
+.table-scroll-wrapper::-webkit-scrollbar-thumb {
+  background: rgba(31, 127, 202, 0.35);
+  border-radius: 4px;
+}
+
+.table-scroll-wrapper::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 127, 202, 0.55);
 }
 
 .logs-table {
   width: 100%;
-  border-collapse: collapse;
-  border: 1px solid #e0d5d5;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #fff;
+  min-width: 860px;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #ffffff;
 }
 
 .logs-table th,
 .logs-table td {
-  padding: 12px 10px;
+  padding: 16px 14px;
   text-align: center;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid #edf3f9;
 }
 
 .logs-table th {
-  background-color: #a26060;
-  color: #fff;
-  font-weight: 600;
+  background: #f4fbff;
+  color: #1f3d63;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.logs-table tbody tr {
+  transition: transform 0.2s ease, box-shadow 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .logs-table tbody tr:nth-child(even) {
-  background-color: #faf6f6;
+  background-color: #f7fbff;
 }
 
 .logs-table tbody tr:hover {
-  background-color: #f5eaea;
-  transition: 0.3s;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px rgba(20, 46, 83, 0.06);
 }
 
 .text-center {
@@ -223,13 +264,15 @@ export default {
 }
 
 .category-badge {
-  display: inline-block;
-  padding: 4px 10px;
-  background-color: #e0d5d5;
-  color: #7a3e3e;
-  border-radius: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  background: rgba(31, 127, 202, 0.12);
+  color: #1f3d63;
+  border-radius: 999px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
@@ -243,26 +286,29 @@ export default {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-top: 15px;
-  gap: 10px;
+  margin-top: 18px;
+  gap: 12px;
 }
 
 .pagination button {
-  background: #a26060;
-  color: white;
-  border: none;
-  padding: 6px 14px;
-  border-radius: 6px;
+  min-width: 100px;
+  padding: 10px 16px;
+  border: 1px solid rgba(31, 127, 202, 0.18);
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1f3d63;
   cursor: pointer;
-  transition: 0.3s;
+  transition: transform 0.2s ease, background 0.2s ease;
 }
 
-.pagination button:hover {
-  background: #7a3e3e;
+.pagination button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #e8f4ff;
 }
 
 .pagination button:disabled {
-  background: #caa7a7;
+  background: #f3f6fa;
+  color: #9ba9c2;
   cursor: not-allowed;
 }
 </style>

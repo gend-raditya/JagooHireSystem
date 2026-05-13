@@ -28,7 +28,7 @@
 
           <div class="detail-item">
             <p class="label">Telepon</p>
-            <p class="value">{{ user?.telp || '-' }}</p>
+            <p class="value">{{ user?.telp || "-" }}</p>
           </div>
           <div class="divider"></div>
 
@@ -85,7 +85,7 @@ export default {
 
 <style scoped>
 .profile-wrapper {
-  background: linear-gradient(180deg, #f9f3f3, #fff);
+  background: linear-gradient(180deg, #e9f4fb, #fdfcff);
   min-height: 100vh;
   display: flex;
   justify-content: center;
@@ -94,36 +94,35 @@ export default {
 }
 
 .profile-container {
-  width: 90%;
-  max-width: 800px;
+  width: 92%;
+  max-width: 820px;
 }
 
 .profile-header {
   text-align: left;
-  margin-bottom: 35px;
+  margin-bottom: 30px;
 }
 
 .profile-title {
-  font-size: 30px;
+  font-size: 32px;
   font-weight: 700;
-  color: #7a3e3e;
-  margin-bottom: 6px;
+  color: #14375f;
+  margin-bottom: 8px;
 }
 
 .title-underline {
-  width: 80px;
-  height: 3px;
-  background: #a26060;
-  border-radius: 4px;
+  width: 90px;
+  height: 5px;
+  background: linear-gradient(120deg, #1f7fca, #18b3c7);
+  border-radius: 999px;
 }
 
-/* === Card === */
 .profile-card {
-  background: #fff;
-  border-radius: 14px;
-  padding: 35px 28px;
-  box-shadow: 0 5px 14px rgba(162, 96, 96, 0.12);
-  border: 1px solid #f1e4e4;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 24px;
+  padding: 36px 32px;
+  box-shadow: 0 28px 60px rgba(20, 46, 83, 0.12);
+  border: 1px solid rgba(31, 127, 202, 0.14);
   text-align: center;
 }
 
@@ -131,87 +130,91 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 .profile-avatar {
-  width: 95px;
-  height: 95px;
+  width: 110px;
+  height: 110px;
   border-radius: 50%;
-  background: #a26060;
-  color: #fff;
+  background: linear-gradient(135deg, #1f7fca, #18b3c7);
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 38px;
+  font-size: 42px;
   font-weight: 700;
-  box-shadow: 0 3px 6px rgba(162, 96, 96, 0.25);
-  margin-bottom: 8px;
+  box-shadow: 0 18px 40px rgba(31, 127, 202, 0.23);
+  margin-bottom: 14px;
 }
 
 .profile-info h2 {
-  font-size: 21px;
+  font-size: 24px;
   font-weight: 700;
-  color: #7a3e3e;
-  margin-bottom: 3px;
+  color: #162f52;
+  margin-bottom: 6px;
 }
 
 .profile-role {
-  color: #666;
-  font-size: 13px;
+  color: #4e6a8b;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-/* === Detail === */
 .profile-details {
   margin-top: 10px;
   text-align: left;
+  display: grid;
+  gap: 16px;
 }
 
 .detail-item {
   display: flex;
   flex-direction: column;
-  margin: 3px 0;
 }
 
 .label {
   font-size: 13px;
-  color: #777;
-  line-height: 1.3;
+  color: #5c6b88;
+  line-height: 1.4;
+  margin-bottom: 6px;
 }
 
 .value {
   font-weight: 600;
-  color: #333;
-  font-size: 14px;
+  color: #1f3248;
+  font-size: 15px;
 }
 
 .divider {
-  height: 0.5px;
-  background: #ddd;
+  height: 1px;
+  background: rgba(31, 127, 202, 0.14);
   margin: 4px 0 6px;
 }
 
-/* === Buttons === */
 .profile-actions {
   display: flex;
   justify-content: center;
-  margin-top: 25px;
+  margin-top: 26px;
 }
 
 .btn-action {
-  padding: 11px 35px;
-  border-radius: 10px;
-  font-weight: 600;
-  color: #fff;
-  transition: 0.3s;
+  padding: 13px 38px;
+  border-radius: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
   text-decoration: none;
 }
 
 .btn-edit {
-  background: #a26060;
+  background: linear-gradient(135deg, #1f7fca, #16c3d4);
+  box-shadow: 0 14px 28px rgba(27, 197, 194, 0.24);
 }
 
 .btn-edit:hover {
-  background: #7a3e3e;
+  transform: translateY(-1px);
+  box-shadow: 0 18px 32px rgba(27, 197, 194, 0.28);
 }
 </style>

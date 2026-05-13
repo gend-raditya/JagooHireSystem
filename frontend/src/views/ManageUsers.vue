@@ -8,7 +8,7 @@
       </div>
 
       <!-- Search Bar -->
-      <div class="Search-bar">
+      <div class="search-bar">
         <input
           type="text"
           v-model="searchQuery"
@@ -115,12 +115,13 @@ export default {
   computed: {
     filteredUsers() {
       const query = this.searchQuery.toLowerCase();
-      return this.users.filter(user =>
-        user.username?.toLowerCase().includes(query) ||
-        user.role?.toLowerCase().includes(query) ||
-        user.email?.toLowerCase().includes(query) ||
-        user.telp?.includes(query) ||
-        String(user.id).includes(query) // TAMBAHKAN PENCARIAN BERDASARKAN ID
+      return this.users.filter(
+        (user) =>
+          user.username?.toLowerCase().includes(query) ||
+          user.role?.toLowerCase().includes(query) ||
+          user.email?.toLowerCase().includes(query) ||
+          user.telp?.includes(query) ||
+          String(user.id).includes(query), // TAMBAHKAN PENCARIAN BERDASARKAN ID
       );
     },
     paginatedUsers() {
@@ -171,7 +172,7 @@ export default {
       });
     },
     formatDate(dateStr) {
-      if (!dateStr) return '-';
+      if (!dateStr) return "-";
       const date = new Date(dateStr);
       return date.toLocaleDateString("id-ID", {
         day: "2-digit",
@@ -204,7 +205,7 @@ export default {
 
 <style scoped>
 .dashboard-wrapper {
-  background: linear-gradient(180deg, #f9f3f3, #fff);
+  background: linear-gradient(180deg, #e8f4fb, #fdfcff);
   min-height: 100vh;
   display: flex;
   justify-content: center;
@@ -212,185 +213,253 @@ export default {
 }
 
 .dashboard-container {
-  width: 90%;
-  max-width: 1200px;
-  color: #333;
+  width: 92%;
+  max-width: 1240px;
+  color: #1f3148;
   font-family: "Poppins", sans-serif;
   display: flex;
   flex-direction: column;
-  gap: 25px;
+  gap: 24px;
 }
 
-/* Header */
 .dashboard-title {
   font-size: 32px;
   font-weight: 700;
-  color: #7a3e3e;
-}
-.title-underline {
-  width: 80px;
-  height: 4px;
-  background: #a26060;
-  border-radius: 5px;
-  margin-bottom: 15px;
+  color: #14375f;
+  margin: 0;
 }
 
-/* Search Bar */
-.Search-bar {
+.title-underline {
+  width: 88px;
+  height: 5px;
+  background: linear-gradient(120deg, #1f7fca, #18b3c7);
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.search-bar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid rgba(31, 127, 202, 0.14);
+  box-shadow: 0 18px 30px rgba(20, 46, 83, 0.06);
 }
+
 .search-input {
-  width: 250px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
+  width: 100%;
+  max-width: 420px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(31, 127, 202, 0.18);
+  background: #f8fbff;
+  color: #1f3857;
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
+
+.search-input:focus {
+  outline: none;
+  border-color: #1f7fca;
+  box-shadow: 0 0 0 4px rgba(31, 127, 202, 0.14);
+}
+
 .btn-add {
-  background: #a26060;
-  color: #fff;
-  padding: 8px 14px;
-  border-radius: 8px;
+  background: linear-gradient(135deg, #1f7fca, #18b3c7);
+  color: #ffffff;
+  padding: 12px 18px;
+  border-radius: 14px;
   font-weight: 600;
   cursor: pointer;
   border: none;
-}
-.btn-add:hover {
-  background: #7a3e3e;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-/* Table Styling */
+.btn-add:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(27, 197, 194, 0.2);
+}
+
 .request-table {
   width: 100%;
-  border-collapse: collapse;
-  border: 1px solid #e0d5d5;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #fff;
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 800px;
+  background: #ffffff;
 }
+
 .request-table th,
 .request-table td {
-  padding: 12px 10px;
+  padding: 16px 14px;
   text-align: center;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid #edf3f9;
 }
+
 .request-table th {
-  background-color: #a26060;
-  color: #fff;
-  font-weight: 600;
+  background: #f4fbff;
+  color: #1f3d63;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  position: sticky;
+  top: 0;
+  z-index: 1;
 }
+
+.request-table tbody tr {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
 .request-table tbody tr:nth-child(even) {
-  background-color: #faf6f6;
+  background: #f7fbff;
 }
+
 .request-table tbody tr:hover {
-  background-color: #f5eaea;
-  transition: 0.3s;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 18px rgba(20, 46, 83, 0.06);
 }
+
+.request-table td {
+  color: #3b4d67;
+  font-size: 14px;
+}
+
 .text-center {
   text-align: center;
 }
 
-/* Button Actions */
 .actions-cell {
   display: flex;
   justify-content: center;
   gap: 10px;
-}
-.btn-edit {
-  background: #43a032;
-  color: #fff;
-  padding: 6px 12px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 600;
-}
-.btn-edit:hover {
-  background: #2e7d1f;
-}
-.btn-delete {
-  background: #d33226;
-  color: #fff;
-  padding: 6px 12px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 600;
-}
-.btn-delete:hover {
-  background: #a62015;
+  flex-wrap: wrap;
 }
 
-/* Pagination */
+.btn-edit,
+.btn-delete {
+  padding: 10px 14px;
+  border: none;
+  border-radius: 14px;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-edit {
+  background: linear-gradient(135deg, #1f7fca, #16c3d4);
+}
+
+.btn-delete {
+  background: linear-gradient(135deg, #d6453d, #b33030);
+}
+
+.btn-edit:hover,
+.btn-delete:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 22px rgba(20, 46, 83, 0.12);
+}
+
 .pagination {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
   margin-top: 10px;
-  gap: 10px;
+  gap: 12px;
+  padding: 14px 18px;
+  background: #eef7ff;
+  border-radius: 18px;
+  border: 1px solid rgba(31, 127, 202, 0.14);
 }
+
 .pagination button {
-  padding: 5px 12px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  background: #fff;
+  padding: 10px 14px;
+  border: 1px solid rgba(31, 127, 202, 0.18);
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1f3d63;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: transform 0.2s ease, background 0.2s ease;
 }
-.pagination button:hover {
-  background: #a26060;
-  color: white;
-  border-color: #a26060;
+
+.pagination button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #e8f4ff;
 }
+
 .pagination button:disabled {
-  background: #eee;
-  color: #999;
+  background: #f3f6fa;
+  color: #9ba9c2;
   cursor: not-allowed;
 }
 
-/* Custom Alert & Confirm */
+.pagination span {
+  color: #5d6f8c;
+}
+
 .alert-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(7, 23, 44, 0.35);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 9999;
 }
+
 .alert-box {
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
-  width: 300px;
+  background: #ffffff;
+  padding: 24px;
+  border-radius: 22px;
+  width: min(340px, 100%);
   text-align: center;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 22px 44px rgba(16, 37, 80, 0.14);
 }
+
+.alert-box p {
+  margin: 0 0 18px;
+  color: #4c5f7b;
+}
+
 .alert-box button {
-  margin-top: 15px;
-  padding: 6px 12px;
+  padding: 12px 18px;
   border: none;
-  background: #a26060;
-  color: white;
-  border-radius: 6px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #1f7fca, #16c3d4);
+  color: #ffffff;
   cursor: pointer;
+  transition: transform 0.2s ease;
 }
+
+.alert-box button:hover {
+  transform: translateY(-1px);
+}
+
 .alert-actions {
   display: flex;
   justify-content: space-around;
   margin-top: 15px;
+  gap: 10px;
 }
+
 .alert-actions button {
-  background: #a26060;
-  color: white;
-  padding: 6px 12px;
-  border-radius: 6px;
+  min-width: 120px;
+  padding: 10px 14px;
+  border-radius: 14px;
   border: none;
+  color: #ffffff;
   cursor: pointer;
 }
+
+.alert-actions button:first-child {
+  background: linear-gradient(135deg, #1f7fca, #16c3d4);
+}
+
 .alert-actions button:last-child {
-  background: #ccc;
-  color: #333;
+  background: #b0bed4;
 }
 </style>

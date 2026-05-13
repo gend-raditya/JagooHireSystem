@@ -129,7 +129,10 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(t, index) in filteredDone" :key="t.professional_test_id">
+            <tr
+              v-for="(t, index) in filteredDone"
+              :key="t.professional_test_id"
+            >
               <td>{{ index + 1 }}</td>
               <td>{{ t.request_candidate_id }}</td>
               <td>{{ t.candidate_name }}</td>
@@ -164,10 +167,7 @@
               <td>{{ t.commitment }}</td>
               <td>
                 <span
-                  :class="[
-                    'status-badge',
-                    getFinalResultClass(t.final_result),
-                  ]"
+                  :class="['status-badge', getFinalResultClass(t.final_result)]"
                 >
                   {{ formatFinalResult(t.final_result) }}
                 </span>
@@ -179,7 +179,10 @@
               </td>
             </tr>
             <tr v-if="filteredDone.length === 0">
-              <td :colspan="userRole === 'Director' ? 27 : 26" class="text-center">
+              <td
+                :colspan="userRole === 'Director' ? 27 : 26"
+                class="text-center"
+              >
                 Belum ada kandidat yang melakukan professional test.
               </td>
             </tr>
@@ -264,7 +267,7 @@ export default {
           (p.candidate_name || "").toLowerCase().includes(q) ||
           String(p.request_candidate_id).includes(q) ||
           (p.applied_role || "").toLowerCase().includes(q) ||
-          (p.requested_role || "").toLowerCase().includes(q)
+          (p.requested_role || "").toLowerCase().includes(q),
       );
     },
 
@@ -275,9 +278,9 @@ export default {
           (t.candidate_name || "").toLowerCase().includes(q) ||
           String(t.request_candidate_id).includes(q) ||
           (t.applied_role || "").toLowerCase().includes(q) ||
-          (t.requested_role || "").toLowerCase().includes(q)
+          (t.requested_role || "").toLowerCase().includes(q),
       );
-    }
+    },
   },
   mounted() {
     this.getProfessionalOverview();
@@ -290,15 +293,14 @@ export default {
           "http://localhost:5000/professional_tests/overview",
           {
             headers: { Authorization: `Bearer ${this.token}` },
-          }
+          },
         );
-        
+
         this.pendingProfessional = res.data.pending_professional || [];
         this.doneProfessional = res.data.done_professional || [];
 
         console.log("Pending Professional:", this.pendingProfessional);
         console.log("Done Professional:", this.doneProfessional);
-
       } catch (err) {
         console.error(err);
         this.showCustomAlert("Gagal memuat data overview professional test.");
@@ -331,9 +333,9 @@ export default {
             request_candidate_id: this.selectedCandidate.request_candidate_id,
             test_date: this.scheduleDate,
           },
-          { headers: { Authorization: `Bearer ${this.token}` } }
+          { headers: { Authorization: `Bearer ${this.token}` } },
         );
-        
+
         this.showCustomAlert("Jadwal tes berhasil disimpan!");
         await this.getProfessionalOverview();
         this.closeScheduleModal();
@@ -344,52 +346,52 @@ export default {
     },
 
     async goToPenilaian(candidate) {
-  try {
-    const res = await axios.get(
-      `http://localhost:5000/professional_tests/${candidate.request_candidate_id}`,
-      { headers: { Authorization: `Bearer ${this.token}` } }
-    );
+      try {
+        const res = await axios.get(
+          `http://localhost:5000/professional_tests/${candidate.request_candidate_id}`,
+          { headers: { Authorization: `Bearer ${this.token}` } },
+        );
 
-    const existing = res.data || {};
+        const existing = res.data || {};
 
-    // PERBAIKAN: Simpan SEMUA data yang diperlukan
-    localStorage.setItem(
-      "selectedCandidate",
-      JSON.stringify({
-        // Data identitas
-        request_candidate_id: candidate.request_candidate_id,
-        candidate_name: candidate.candidate_name,
-        
-        // Data tanggal - prioritaskan yang existing
-        test_date: existing.test_date || candidate.test_date || "",
-        
-        // Data scores
-        aptitude_score: existing.aptitude_score || candidate.aptitude_score,
-        technical_score: candidate.technical_score,
-        
-        // Data professional test yang sudah ada
-        programming_fundamentals: existing.programming_fundamentals || "",
-        software_engineering: existing.software_engineering || "",
-        portfolio_eval: existing.portfolio_eval || "",
-        communication: existing.communication || "",
-        adaptability: existing.adaptability || "",
-        discipline: existing.discipline || "",
-        commitment: existing.commitment || "",
-        final_result: existing.final_result || "",
-        notes: existing.notes || "",
-        
-        // Metadata untuk edit
-        professional_test_id: existing.id || null,
-        mode: existing.id ? "edit" : "add"
-      })
-    );
+        // PERBAIKAN: Simpan SEMUA data yang diperlukan
+        localStorage.setItem(
+          "selectedCandidate",
+          JSON.stringify({
+            // Data identitas
+            request_candidate_id: candidate.request_candidate_id,
+            candidate_name: candidate.candidate_name,
 
-    this.$router.push("/professional-test/penilaian");
-  } catch (err) {
-    console.error(err);
-    this.showCustomAlert("Gagal mengambil data penilaian.");
-  }
-},
+            // Data tanggal - prioritaskan yang existing
+            test_date: existing.test_date || candidate.test_date || "",
+
+            // Data scores
+            aptitude_score: existing.aptitude_score || candidate.aptitude_score,
+            technical_score: candidate.technical_score,
+
+            // Data professional test yang sudah ada
+            programming_fundamentals: existing.programming_fundamentals || "",
+            software_engineering: existing.software_engineering || "",
+            portfolio_eval: existing.portfolio_eval || "",
+            communication: existing.communication || "",
+            adaptability: existing.adaptability || "",
+            discipline: existing.discipline || "",
+            commitment: existing.commitment || "",
+            final_result: existing.final_result || "",
+            notes: existing.notes || "",
+
+            // Metadata untuk edit
+            professional_test_id: existing.id || null,
+            mode: existing.id ? "edit" : "add",
+          }),
+        );
+
+        this.$router.push("/professional-test/penilaian");
+      } catch (err) {
+        console.error(err);
+        this.showCustomAlert("Gagal mengambil data penilaian.");
+      }
+    },
 
     editTest(test) {
       localStorage.setItem(
@@ -411,8 +413,8 @@ export default {
           final_result: test.final_result || "",
           notes: test.notes || "",
           professional_test_id: test.professional_test_id || null,
-          mode: "edit"
-        })
+          mode: "edit",
+        }),
       );
 
       this.$router.push("/professional-test/penilaian");
@@ -431,7 +433,7 @@ export default {
           `http://localhost:5000/professional_tests/${this.candidateToDelete.professional_test_id}`,
           {
             headers: { Authorization: `Bearer ${this.token}` },
-          }
+          },
         );
 
         this.showCustomAlert("Data professional test berhasil dihapus!");
@@ -460,20 +462,20 @@ export default {
     },
 
     formatFinalResult(value) {
-      if (value === 'lulus') return 'Lulus';
-      if (value === 'tidak_lulus') return 'Tidak Lulus';
+      if (value === "lulus") return "Lulus";
+      if (value === "tidak_lulus") return "Tidak Lulus";
       return value;
     },
-    
+
     showCustomAlert(message) {
       this.alertMessage = message;
       this.showAlert = true;
     },
-    
+
     closeAlert() {
       this.showAlert = false;
     },
-    
+
     getFinalResultClass(value) {
       if (!value) return "";
       const v = String(value).toLowerCase();
@@ -486,64 +488,13 @@ export default {
 </script>
 
 <style scoped>
-/* TOMBOL STYLING */
-.btn-schedule {
-  background: #a26060;
-  color: #fff;
-  padding: 6px 12px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 600;
-  margin-right: 5px;
-}
-
-.btn-schedule:hover {
-  background: #7a3e3e;
-}
-
-.btn-edit {
-  background: #43a032;
-  color: #fff;
-  padding: 6px 12px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.btn-edit:hover {
-  background: #2e7d1f;
-}
-
-.btn-delete {
-  background: #d33226;
-  color: #fff;
-  padding: 6px 12px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.btn-delete:hover {
-  background: #a62015;
-}
-
-.actions-cell {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-}
-
-/* STYLE LAINNYA */
 .table-scroll-wrapper {
   width: 100%;
   overflow-x: auto;
-  overflow-y: hidden;
-  border-radius: 8px;
+  border-radius: 18px;
   -webkit-overflow-scrolling: touch;
-  margin-top: 10px;
+  margin-top: 14px;
+  box-shadow: 0 20px 35px rgba(20, 46, 83, 0.07);
 }
 
 .table-scroll-wrapper::-webkit-scrollbar {
@@ -551,16 +502,16 @@ export default {
 }
 
 .table-scroll-wrapper::-webkit-scrollbar-thumb {
-  background: #caa7a7;
+  background: rgba(31, 127, 202, 0.35);
   border-radius: 4px;
 }
 
 .table-scroll-wrapper::-webkit-scrollbar-thumb:hover {
-  background: #a26060;
+  background: rgba(31, 127, 202, 0.55);
 }
 
 .dashboard-wrapper {
-  background: linear-gradient(180deg, #f9f3f3, #fff);
+  background: linear-gradient(180deg, #e9f4fb, #fdfcff);
   min-height: 100vh;
   display: flex;
   justify-content: center;
@@ -568,149 +519,252 @@ export default {
 }
 
 .dashboard-container {
-  width: 90%;
-  max-width: 1200px;
-  color: #333;
+  width: 92%;
+  max-width: 1240px;
+  color: #1f3248;
   font-family: "Poppins", sans-serif;
   display: flex;
   flex-direction: column;
-  gap: 25px;
+  gap: 24px;
+  animation: fadeInUp 0.8s ease both;
 }
 
 .dashboard-title {
   font-size: 32px;
   font-weight: 700;
-  color: #7a3e3e;
+  color: #14375f;
 }
 
 .title-underline {
-  width: 80px;
-  height: 4px;
-  background: #a26060;
-  border-radius: 5px;
-  margin-bottom: 15px;
+  width: 96px;
+  height: 5px;
+  background: linear-gradient(120deg, #1f7fca, #18b3c7);
+  border-radius: 999px;
+  margin-bottom: 12px;
 }
 
 .dashboard-subtitle {
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
-  color: #7a3e3e;
+  color: #1e3a5a;
+  margin: 0;
 }
 
 .actions-bar {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
+  padding: 18px 22px;
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid rgba(31, 127, 202, 0.14);
+  box-shadow: 0 18px 30px rgba(20, 46, 83, 0.06);
 }
 
 .search-input {
-  width: 250px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
+  width: 100%;
+  max-width: 420px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(31, 127, 202, 0.18);
+  background: #f7fbff;
+  color: #1f3d63;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #1f7fca;
+  box-shadow: 0 0 0 4px rgba(31, 127, 202, 0.14);
+  transform: translateY(-1px);
 }
 
 .request-table {
   width: 100%;
-  border-collapse: collapse;
-  border: 1px solid #e0d5d5;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #fff;
+  min-width: 1080px;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #ffffff;
 }
 
 .request-table th,
 .request-table td {
-  padding: 12px 10px;
+  padding: 16px 14px;
   text-align: center;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid #edf3f9;
+  color: #3b4d67;
 }
 
 .request-table th {
-  background-color: #a26060;
-  color: #fff;
-  font-weight: 600;
+  background: #f4fbff;
+  color: #1f3d63;
+  font-weight: 700;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  letter-spacing: 0.02em;
+}
+
+.request-table tbody tr {
+  transition: transform 0.2s ease, box-shadow 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .request-table tbody tr:nth-child(even) {
-  background-color: #faf6f6;
+  background: #f7fbff;
 }
 
 .request-table tbody tr:hover {
-  background-color: #f5eaea;
-  transition: 0.3s;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px rgba(20, 46, 83, 0.06);
 }
 
 .text-center {
   text-align: center;
 }
 
-.status-badge {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 20px;
-  font-size: 13px;
-  font-weight: 600;
-  text-transform: capitalize;
-  color: white;
-  min-width: 70px;
-  text-align: center;
+.actions-cell {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-.status-badge.cell-green {
-  background-color: #0c8c41;
+.btn-schedule,
+.btn-edit,
+.btn-delete {
+  min-width: 110px;
+  padding: 11px 14px;
+  border: none;
+  border-radius: 14px;
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.status-badge.cell-red {
-  background-color: #ab2929;
+.btn-schedule {
+  background: linear-gradient(135deg, #1f7fca, #16c3d4);
 }
 
-.modal-overlay-schedule {
+.btn-edit {
+  background: linear-gradient(135deg, #008a5d, #16bf95);
+}
+
+.btn-delete {
+  background: linear-gradient(135deg, #d6453d, #b33030);
+}
+
+.btn-schedule:hover,
+.btn-edit:hover,
+.btn-delete:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 22px rgba(20, 46, 83, 0.12);
+}
+
+.modal-overlay-schedule,
+.alert-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(7, 23, 44, 0.35);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 9000;
+  padding: 20px;
+  z-index: 9999;
 }
 
 .alert-box {
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
-  width: 300px;
+  width: 100%;
+  max-width: 460px;
+  padding: 30px 26px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #ffffff, #f6fbff);
+  box-shadow: 0 24px 55px rgba(16, 37, 80, 0.18);
   text-align: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.alert-box h3 {
+  margin: 0 0 12px;
+  color: #1c3f6b;
+  font-size: 20px;
+}
+
+.alert-box p {
+  margin: 0 0 18px;
+  color: #4c5f7b;
+  line-height: 1.6;
 }
 
 .alert-actions {
   display: flex;
-  justify-content: space-around;
-  margin-top: 15px;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .alert-actions button {
-  background: #a26060;
-  color: white;
-  padding: 6px 12px;
-  border-radius: 6px;
+  min-width: 120px;
+  padding: 12px 16px;
+  border-radius: 14px;
   border: none;
+  font-weight: 700;
   cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.alert-actions button:hover {
+  transform: translateY(-1px);
+}
+
+.alert-actions button:first-child {
+  background: #1f7fca;
+  color: #ffffff;
 }
 
 .alert-actions button:last-child {
-  background: #ccc;
-  color: #333;
+  background: #d6453d;
+  color: #ffffff;
 }
 
-.alert-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.25);
-  display: flex;
-  justify-content: center;
+input[type="date"] {
+  width: 160px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(31, 127, 202, 0.18);
+  background: #f8fbff;
+  color: #1f3d63;
+}
+
+.status-badge {
+  display: inline-flex;
   align-items: center;
-  z-index: 9999;
+  justify-content: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  min-width: 80px;
+  text-transform: capitalize;
+}
+
+.status-badge.cell-green {
+  background: #1f8a46;
+}
+
+.status-badge.cell-red {
+  background: #c42f2f;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 </style>
